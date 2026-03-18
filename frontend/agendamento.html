@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Agendamento</title>
+</head>
+
+<body>
+
+<h2>Agendar Consulta</h2>
+
+<input id="paciente" placeholder="Nome do paciente"><br><br>
+
+<input id="cep" placeholder="CEP" onblur="buscarCEP()"><br><br>
+
+<input id="rua" placeholder="Rua"><br><br>
+<input id="bairro" placeholder="Bairro"><br><br>
+<input id="cidade" placeholder="Cidade"><br><br>
+
+<input id="data" type="date"><br><br>
+<input id="hora" type="time"><br><br>
+
+<button onclick="agendar()">Agendar</button>
+
+<p id="resultado"></p>
+<p id="clima"></p>
+
+<script>
+
+// =============================
+// 🔎 BUSCAR ENDEREÇO PELO CEP
+// =============================
+function buscarCEP(){
+
+const cep = document.getElementById("cep").value
+
+if(!cep){
+alert("Digite um CEP")
+return
+}
+
+fetch(`https://viacep.com.br/ws/${cep}/json/`)
+.then(res => res.json())
+.then(data => {
+
+if(data.erro){
+alert("CEP não encontrado")
+return
+}
+
+document.getElementById("rua").value = data.logradouro
+document.getElementById("bairro").value = data.bairro
+document.getElementById("cidade").value = data.localidade
+
+})
+.catch(() => {
+alert("Erro ao buscar CEP")
+})
+
+}
+
+// =============================
+// 🌦️ VERIFICAR CLIMA (CORRIGIDO)
+// =============================
+function verificarClima(){
+
+const cidade = document.getElementById("cidade").value
+
+if(!cidade){
+document.getElementById("clima").innerText = ""
+return
+}
+
+// 🔴 COLOQUE SUA API KEY AQUI
+const apiKey = "22b664071d5d0d0751fe5a626889e35d"
+
+fetch(`https://api.openweathermap.org/data/2.5/weather?q=${cidade},BR&appid=${apiKey}&units=metric&lang=pt_br`)
+.then(res => res.json())
+.then(data => {
+
+console.log("Resposta da API clima:", data)
+
+// tratamento de erro
+if(data.cod !== 200){
+document.getElementById("clima").innerText = "Erro: " + data.message
+return
+}
+
+const descricao = data.weather[0].description.toLowerCase()
+
+if(descricao.includes("chuva")){
+document.getElementById("clima").innerText = "⚠️ Previsão de chuva!"
+}else{
+document.getElementById("clima").innerText = "☀️ Clima favorável"
+}
+
+})
+.catch(() => {
+document.getElementById("clima").innerText = "Erro ao consultar clima"
+})
+
+}
+
+// =============================
+// 📅 AGENDAR CONSULTA
+// =============================
+function agendar(){
+
+verificarClima()
+
+fetch("http://localhost:3001/agendar",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+paciente: document.getElementById("paciente").value,
+data: document.getElementById("data").value,
+hora: document.getElementById("hora").value
+})
+})
+.then(res => res.json())
+.then(data => {
+document.getElementById("resultado").innerText = data.mensagem
+})
+.catch(() => {
+document.getElementById("resultado").innerText = "Erro ao agendar"
+})
+
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Painel de Consultas</title>
+</head>
+
+<body>
+
+<h2>Painel de Consultas</h2>
+
+<button onclick="carregarConsultas()">Carregar Consultas</button>
+
+<ul id="lista"></ul>
+
+<script>
+
+function carregarConsultas(){
+
+fetch("http://localhost:3001/consultas")
+.then(res => res.json())
+.then(data => {
+
+const lista = document.getElementById("lista")
+lista.innerHTML = ""
+
+data.forEach(consulta => {
+
+const item = document.createElement("li")
+
+item.innerText = 
+"Paciente: " + consulta.paciente + 
+" | Data: " + consulta.data + 
+" | Hora: " + consulta.hora
+
+lista.appendChild(item)
+
+})
+
+})
+
+}
+
+</script>
+
+</body>
+</html>

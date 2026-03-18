@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Perfil</h2>
+
+<button onclick="verPerfil()">Ver Perfil</button>
+
+<p id="resultado"></p>
+
+<script>
+function verPerfil(){
+
+const token = localStorage.getItem("token")
+
+fetch("http://localhost:3001/perfil",{
+headers:{
+"Authorization":"Bearer " + token
+}
+})
+.then(res=>res.json())
+.then(data=>{
+document.getElementById("resultado").innerText = JSON.stringify(data)
+})
+
+}
+</script>
+
+</body>
+</html>
